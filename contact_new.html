@@ -125,6 +125,32 @@
       display: block;
     }
 
+    /* TOOLTIP E PUNTI CLICCABILI */
+    .map-tooltip {
+      position: fixed;
+      z-index: 1001;
+      background: rgba(44, 62, 80, 0.96);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      display: none;
+      max-width: 240px;
+    }
+
+    #network-map-bg svg circle.map-node {
+      cursor: pointer;
+      pointer-events: all;
+      transition: r 0.2s ease;
+    }
+
+    #network-map-bg svg circle.map-node:hover {
+      r: 8;
+    }
+
     /* LEGENDA MAPPA IN BASSO A SINISTRA */
     .map-legend {
       position: absolute;
@@ -426,23 +452,24 @@
     TR: [35.2, 38.9], IR: [53.6, 32.4], NG: [8.6, 9.0], ZA: [22.9, -30.5]
   };
 
-  let networkNodes = [
-    { lon: -89.4, lat: 43.0, type: "collab" },
-    { lon: 11.2,  lat: 44.5, type: "collab" },
-    { lon: -118.2, lat: 34.0, type: "cite" },
-    { lon: -122.3, lat: 47.6, type: "cite" },
-    { lon: -106.6, lat: 35.1, type: "cite" },
-    { lon: -99.1,  lat: 19.4, type: "cite" },
-    { lon: 8.5,    lat: 47.3, type: "cite" },
-    { lon: 3.4,    lat: 6.5,  type: "cite" },
-    { lon: 51.4,   lat: 35.7, type: "cite" },
-    { lon: 121.4,  lat: 31.2, type: "cite" },
-    { lon: 127.0,  lat: 37.5, type: "cite" },
-    { lon: 135.5,  lat: 34.7, type: "cite" },
-    { lon: 139.7,  lat: 35.7, type: "cite" }
-  ];
-
+  // Solo dati live da OpenAlex (nessun punto fisso)
+  let networkNodes = [];
   let worldGeoData = null;
+
+  // Tooltip al click su un punto
+  const tooltip = document.createElement("div");
+  tooltip.className = "map-tooltip";
+  document.body.appendChild(tooltip);
+
+  function hideTooltip() {
+    tooltip.style.display = "none";
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.classList || !e.target.classList.contains("map-node")) {
+      hideTooltip();
+    }
+  });
 
   async function fetchLiveAcademicNetwork() {
     try {
@@ -457,54 +484,67 @@
 
       const authorId = author.id;
 
-      const worksRes = await fetch(`https://api.openalex.org/works?filter=author.id:${authorId}&per-page=50`);
+      const worksRes = await fetch(`https://api.openalex.org/works?filter=author.id:${authorId}&per-page=100`);
       if (!worksRes.ok) return;
       const worksData = await worksRes.json();
 
       const liveNodesMap = new Map();
 
+      function addInstitutionNode(inst, type) {
+        const coords = getInstitutionCoords(inst);
+        if (!coords || isNearTrieste(coords)) return;
+
+        const key = `${coords[0].toFixed(2)},${coords[1].toFixed(2)}`;
+        const existing = liveNodesMap.get(key);
+        if (existing && existing.type === "collab") return;
+
+        const city = (inst.geo && inst.geo.city) ? inst.geo.city : null;
+        const country = (inst.geo && inst.geo.country) ? inst.geo.country : (inst.country_code || "");
+        const instName = inst.display_name || "Institution";
+
+        liveNodesMap.set(key, {
+          lon: coords[0],
+          lat: coords[1],
+          type: type,
+          city: city,
+          country: country,
+          name: instName
+        });
+      }
+
+      // 1. Collaboratori (co-autori)
       for (const work of (worksData.results || [])) {
         for (const authorship of (work.authorships || [])) {
           if (authorship.author && authorship.author.id === authorId) continue;
           for (const inst of (authorship.institutions || [])) {
-            const coords = getInstitutionCoords(inst);
-            if (coords && !isNearTrieste(coords)) {
-              const key = `${coords[0].toFixed(1)},${coords[1].toFixed(1)}`;
-              liveNodesMap.set(key, { lon: coords[0], lat: coords[1], type: "collab" });
-            }
+            addInstitutionNode(inst, "collab");
           }
         }
       }
 
-      const citedWorks = (worksData.results || []).filter(w => w.cited_by_count > 0).slice(0, 10);
-      for (const cw of citedWorks) {
+      // 2. Research Network (lavori che ti citano) in parallelo
+      const citedWorks = (worksData.results || []).filter(w => w.cited_by_count > 0);
+      await Promise.all(citedWorks.map(async (cw) => {
         const cleanWorkId = cw.id.replace("https://openalex.org/", "");
-        const citingRes = await fetch(`https://api.openalex.org/works?filter=cites:${cleanWorkId}&per-page=25`);
-        if (!citingRes.ok) continue;
-        const citingData = await citingRes.json();
+        try {
+          const citingRes = await fetch(`https://api.openalex.org/works?filter=cites:${cleanWorkId}&per-page=50`);
+          if (!citingRes.ok) return;
+          const citingData = await citingRes.json();
 
-        for (const cWork of (citingData.results || [])) {
-          for (const authorship of (cWork.authorships || [])) {
-            for (const inst of (authorship.institutions || [])) {
-              const coords = getInstitutionCoords(inst);
-              if (coords && !isNearTrieste(coords)) {
-                const key = `${coords[0].toFixed(1)},${coords[1].toFixed(1)}`;
-                if (!liveNodesMap.has(key)) {
-                  liveNodesMap.set(key, { lon: coords[0], lat: coords[1], type: "cite" });
-                }
+          for (const cWork of (citingData.results || [])) {
+            for (const authorship of (cWork.authorships || [])) {
+              for (const inst of (authorship.institutions || [])) {
+                addInstitutionNode(inst, "cite");
               }
             }
           }
+        } catch (e) {
+          console.debug("Skipped citing work:", e);
         }
-      }
+      }));
 
-      if (liveNodesMap.size > 0) {
-        const merged = new Map();
-        networkNodes.forEach(n => merged.set(`${n.lon.toFixed(1)},${n.lat.toFixed(1)}`, n));
-        liveNodesMap.forEach((val, key) => merged.set(key, val));
-        networkNodes = Array.from(merged.values());
-        renderMap();
-      }
+      networkNodes = Array.from(liveNodesMap.values());
+      renderMap();
     } catch (err) {
       console.debug("OpenAlex live sync skipped:", err);
     }
@@ -521,7 +561,7 @@
   }
 
   function isNearTrieste(coords) {
-    return Math.abs(coords[0] - HOME_COORDS[0]) < 1.2 && Math.abs(coords[1] - HOME_COORDS[1]) < 1.2;
+    return Math.abs(coords[0] - HOME_COORDS[0]) < 0.8 && Math.abs(coords[1] - HOME_COORDS[1]) < 0.8;
   }
 
   function renderMap() {
@@ -566,6 +606,7 @@
 
     const homeXY = projection(HOME_COORDS);
 
+    // Archi
     const arcsGroup = svg.append("g");
     networkNodes.forEach(node => {
       const targetXY = projection([node.lon, node.lat]);
@@ -587,18 +628,31 @@
         .attr("opacity", 0.9);
     });
 
+    // Nodi cliccabili
     const nodesGroup = svg.append("g");
     networkNodes.forEach(node => {
       const xy = projection([node.lon, node.lat]);
       if (!xy) return;
 
       nodesGroup.append("circle")
+        .attr("class", "map-node")
         .attr("cx", xy[0])
         .attr("cy", xy[1])
-        .attr("r", 5.5)
+        .attr("r", 6)
         .attr("fill", node.type === "collab" ? "#1f8b4c" : "#c83784")
         .attr("stroke", "#ffffff")
-        .attr("stroke-width", 1.6);
+        .attr("stroke-width", 1.6)
+        .on("click", function(event) {
+          event.stopPropagation();
+          const roleLabel = node.type === "collab" ? "Collaborator" : "Research Network";
+          const locationText = node.city ? `${node.city}${node.country ? ", " + node.country : ""}` : (node.country || "Unknown location");
+          tooltip.innerHTML = `<strong>${locationText}</strong><br><span style="opacity:0.9;">${node.name}</span><br><span style="color:#1abc9c;font-size:0.78rem;">${roleLabel}</span>`;
+          tooltip.style.display = "block";
+          const x = Math.min(event.clientX + 12, window.innerWidth - 250);
+          const y = Math.max(event.clientY - 60, 12);
+          tooltip.style.left = x + "px";
+          tooltip.style.top = y + "px";
+        });
     });
 
     // Punto centrale: Trieste, Italy (I am here)
@@ -627,7 +681,6 @@
         .attr("fill", "#111111");
     }
 
-    // Centra la mappa sull'Italia/Europa all'apertura su smartphone
     if (isMobile) {
       container.scrollLeft = (width - container.clientWidth) / 2;
     }
