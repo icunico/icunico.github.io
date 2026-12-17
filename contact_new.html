@@ -413,12 +413,12 @@
   <!-- CONTENUTO PRINCIPALE -->
   <div class="contact-foreground">
     <div class="title-container">
-      <h1>Get in Touch!!</h1>
+      <h1>Get in Touch!</h1>
     <!--  <img src="contatti.png" alt="Contact Icon" class="contact-title-img">-->
     </div>
 
     <p class="subtitle">
-      Let's connect! Feel free to reach out for research inquiries, international collaborations, or questions about my work.
+      Let's connect! Feel free to reach out for research inquiries, collaborations, or questions about my work.
     </p>
 
     <div class="contact-links">
@@ -467,7 +467,7 @@
 
   let worldGeoData = null;
 
-  // Tooltip al click su un punto
+  // Tooltip al passaggio del mouse o al click su un punto
   const tooltip = document.createElement("div");
   tooltip.className = "map-tooltip";
   document.body.appendChild(tooltip);
@@ -546,11 +546,21 @@
         .attr("opacity", 0.9);
     });
 
-    // Nodi cliccabili
+    // Nodi interattivi: tooltip solo al passaggio del mouse o al click
     const nodesGroup = svg.append("g");
     networkNodes.forEach(node => {
       const xy = projection([node.lon, node.lat]);
       if (!xy) return;
+
+      function showTooltip(event) {
+        const roleLabel = node.type === "collab" ? "Collaborator" : "Research Network";
+        tooltip.innerHTML = `<strong>${node.name}</strong><br><span style="color:#1abc9c;font-size:0.78rem;">${roleLabel}</span>`;
+        tooltip.style.display = "block";
+        const x = Math.min(event.clientX + 12, window.innerWidth - 250);
+        const y = Math.max(event.clientY - 50, 12);
+        tooltip.style.left = x + "px";
+        tooltip.style.top = y + "px";
+      }
 
       nodesGroup.append("circle")
         .attr("class", "map-node")
@@ -560,16 +570,12 @@
         .attr("fill", node.type === "collab" ? "#1f8b4c" : "#c83784")
         .attr("stroke", "#ffffff")
         .attr("stroke-width", 1.6)
+        .on("mouseenter", showTooltip)
+        .on("mousemove", showTooltip)
+        .on("mouseleave", hideTooltip)
         .on("click", function(event) {
           event.stopPropagation();
-          const roleLabel = node.type === "collab" ? "Collaborator" : "Research Network";
-          const locationText = node.city ? `${node.city}, ${node.country}` : node.country;
-          tooltip.innerHTML = `<strong>${locationText}</strong><br><span style="opacity:0.9;">${node.name}</span><br><span style="color:#1abc9c;font-size:0.78rem;">${roleLabel}</span>`;
-          tooltip.style.display = "block";
-          const x = Math.min(event.clientX + 12, window.innerWidth - 250);
-          const y = Math.max(event.clientY - 60, 12);
-          tooltip.style.left = x + "px";
-          tooltip.style.top = y + "px";
+          showTooltip(event);
         });
     });
 
