@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PXE62W3QKL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-PXE62W3QKL');
+  </script>
+    
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Ilaria Cunico</title>
+
+  <meta name="description" content="Contact Ilaria Cunico: Get in touch via email or LinkedIn for academic research and collaborations.">
+  <meta name="keywords" content="Ilaria Cunico, contact, email, LinkedIn, research collaboration">
+  <meta name="author" content="Ilaria Cunico">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Contact — Ilaria Cunico">
+  <meta property="og:description" content="Get in touch with Ilaria Cunico via Email or LinkedIn.">
+  <meta property="og:url" content="https://icunico.github.io/contact_new.html">
+
+  <link rel="canonical" href="https://icunico.github.io/contact_new.html">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', sans-serif;
+      background-color: #efede9 !important;
+      overflow-x: hidden;
+    }
+
+    /* BARRA SUPERIORE */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: rgba(44, 62, 80, 0.94);
+      color: white;
+      padding: 10px 30px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      min-height: 70px;
+    }
+
+    .header-profile-container {
+      display: flex;
+      align-items: center;
+    }
+
+    header img.profile-img {
+      width: 60px !important;
+      height: 60px !important;
+      min-width: 60px !important;
+      min-height: 60px !important;
+      border-radius: 50% !important;
+      object-fit: cover;
+      margin-right: 15px;
+      display: inline-block !important;
+      border: 2px solid #ffffff;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav ul li {
+      margin-left: 25px;
+    }
+
+    nav ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    nav ul li a:hover {
+      color: #1abc9c;
+    }
+
+    /* CONTENITORE PRINCIPALE CON MAPPA DI SFONDO STATICA */
+    .contact-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: calc(100vh - 140px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #efede9 url('mappa.svg') center / cover no-repeat;
+    }
+
+    /* LEGENDA MAPPA IN BASSO A SINISTRA */
+    .map-legend {
+      position: absolute;
+      bottom: 24px;
+      left: 28px;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(44, 62, 80, 0.15);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #2c3e50;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* CONTENUTO IN PRIMO PIANO (SENZA SFONDO BIANCO) */
+    .contact-foreground {
+      position: relative;
+      z-index: 3;
+      background: none !important;
+      padding: 45px 30px 55px 30px;
+      box-sizing: border-box;
+      max-width: 760px;
+      width: 90%;
+      margin: 40px auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* CONTENITORE INTESTAZIONE CENTRATO */
+    .title-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    .contact-foreground h1 {
+      color: #2c3e50;
+      font-size: 2.3rem;
+      margin: 0;
+      text-align: center;
+      text-shadow: 0 0 14px #ffffff, 0 0 8px #ffffff, 0 0 4px #ffffff;
+    }
+
+    .contact-foreground p.subtitle {
+      color: #2c3e50;
+      font-weight: 600;
+      font-size: 1.12rem;
+      line-height: 1.6;
+      margin-bottom: 35px;
+      max-width: 560px;
+      text-shadow: 0 0 14px #ffffff, 0 0 8px #ffffff, 0 0 4px #ffffff;
+    }
+
+    /* BLOCCO CONTATTI */
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .contact-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #2c3e50;
+      border: 2px solid #2c3e50;
+      font-weight: bold;
+      font-size: 1.05rem;
+      transition: all 0.3s ease;
+      background-color: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .contact-card:hover {
+      background-color: #2c3e50;
+      color: #ffffff;
+      border-color: #2c3e50;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(44, 62, 80, 0.22);
+    }
+
+    .contact-icon {
+      font-size: 1.3rem;
+      margin-right: 12px;
+    }
+
+    /* RESPONSIVE PER SMARTPHONE */
+    @media (max-width: 768px) {
+      .contact-foreground {
+        padding: 35px 22px 45px 22px;
+      }
+      .map-legend {
+        bottom: 12px;
+        left: 12px;
+        padding: 8px 12px;
+        font-size: 0.78rem;
+      }
+    }
+
+    /* BARRA INFERIORE */
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 15px;
+      background-color: #2c3e50;
+      color: white;
+    }
+
+    footer a {
+      color: #1abc9c;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-profile-container">
+    <img src="profilo2.jpg" alt="Ilaria Cunico" class="profile-img">
+    <h1>Ilaria Cunico</h1>
+  </div>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="river_ecosystem.html">River Ecosystem</a></li>
+      <li><a href="marine_ecosystem.html">Marine Ecosystem</a></li>
+      <li><a href="contact_new.html" style="color: #1abc9c;">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="contact-wrapper">
+  <!-- LEGENDA -->
+  <div class="map-legend">
+    <div class="legend-item">
+      <span class="legend-dot" style="background: #1a66ff;"></span>
+      <span>I am here (Trieste, Italy)</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-dot" style="background: #1f8b4c;"></span>
+      <span>Collaborators</span>
+    </div>
+    <div class="legend-item">
+      <span class="legend-dot" style="background: #c83784;"></span>
+      <span>Research Network</span>
+    </div>
+  </div>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <div class="contact-foreground">
+    <div class="title-container">
+      <h1>Get in Touch!</h1>
+    </div>
+
+    <p class="subtitle">
+      Let's connect! Feel free to reach out for research inquiries, international collaborations, or questions about my work.
+    </p>
+
+    <div class="contact-links">
+      <!-- EMAIL -->
+      <a href="mailto:icunico@ogs.it" class="contact-card">
+        <span class="contact-icon">✉️</span> Email: icunico@ogs.it
+      </a>
+
+      <!-- LINKEDIN -->
+      <a href="https://www.linkedin.com/in/ilaria-cunico-b8639a19b/?skipRedirect=true" target="_blank" rel="noopener noreferrer" class="contact-card">
+        <span class="contact-icon">🔗</span> LinkedIn Profile
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 Ilaria Cunico | <a href="contact_new.html">Contact</a></p>
+</footer>
+
+</body>
+</html>
