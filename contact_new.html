@@ -97,7 +97,7 @@
     }
 
     /* CONTENITORE PRINCIPALE CON MAPPA DI SFONDO */
-    .-wrapper {
+    .contact-wrapper {
       position: relative;
       width: 100%;
       min-height: calc(100vh - 140px);
@@ -159,7 +159,7 @@
     }
 
     /* CONTENUTO IN PRIMO PIANO (SENZA SFONDO BIANCO) */
-    .-foreground {
+    .contact-foreground {
       position: relative;
       z-index: 3;
       background: none !important;
@@ -185,7 +185,7 @@
       margin-bottom: 15px;
     }
 
-    .-foreground h1 {
+    .contact-foreground h1 {
       color: #2c3e50;
       font-size: 2.3rem;
       margin: 0;
@@ -194,7 +194,7 @@
     }
 
     /* IMMAGINE FARFALLA */
-    .-title-img {
+    .contact-title-img {
       width: 240px;
       height: 240px;
       object-fit: contain;
@@ -203,7 +203,7 @@
       pointer-events: none;
     }
 
-    .-foreground p.subtitle {
+    .contact-foreground p.subtitle {
       color: #2c3e50;
       font-weight: 600;
       font-size: 1.12rem;
@@ -214,7 +214,7 @@
     }
 
     /* BLOCCO CONTATTI */
-    .-links {
+    .contact-links {
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -222,7 +222,7 @@
       max-width: 460px;
     }
 
-    .-card {
+    .contact-card {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -238,7 +238,7 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     }
 
-    .-card:hover {
+    .contact-card:hover {
       background-color: #2c3e50;
       color: #ffffff;
       border-color: #2c3e50;
@@ -246,30 +246,74 @@
       box-shadow: 0 6px 18px rgba(44, 62, 80, 0.22);
     }
 
-    .-icon {
+    .contact-icon {
       font-size: 1.3rem;
       margin-right: 12px;
     }
 
     /* RESPONSIVE PER SMARTPHONE */
     @media (max-width: 768px) {
-      .-foreground {
-        padding: 35px 22px 45px 22px;
+      header {
+        flex-direction: column;
+        padding: 12px 15px;
+        gap: 10px;
       }
+
+      nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 18px;
+      }
+
+      nav ul li {
+        margin-left: 0;
+      }
+
+      .contact-wrapper {
+        flex-direction: column;
+        padding-bottom: 20px;
+      }
+
+      .contact-foreground {
+        padding: 30px 18px 25px 18px;
+        margin: 20px auto 10px auto;
+        width: 100%;
+      }
+
+      .contact-foreground h1 {
+        font-size: 1.8rem;
+      }
+
+      .contact-foreground p.subtitle {
+        font-size: 1rem;
+        margin-bottom: 25px;
+      }
+
+      .contact-card {
+        padding: 14px 18px;
+        font-size: 0.98rem;
+      }
+
       .title-container {
         flex-direction: column;
       }
-      .-title-img {
+
+      .contact-title-img {
         position: static;
         width: 160px;
         height: 160px;
         margin-top: 10px;
       }
+
       .map-legend {
-        bottom: 12px;
-        left: 12px;
+        position: relative;
+        bottom: auto;
+        left: auto;
+        margin: 10px auto 20px auto;
+        width: fit-content;
         padding: 8px 12px;
         font-size: 0.78rem;
+        order: 2;
       }
     }
 
@@ -580,28 +624,6 @@
     .catch(err => console.error("Errore caricamento mappa:", err));
 
   window.addEventListener("resize", renderMap);
-
-  // Pulsante temporaneo per scaricare la mappa come mappa.svg
-  const dlBtn = document.createElement("button");
-  dlBtn.textContent = "Scarica mappa.svg";
-  dlBtn.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:9999;padding:10px 16px;background:#1abc9c;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);";
-  dlBtn.onclick = function() {
-    const svgEl = document.querySelector("#network-map-bg svg");
-    if (!svgEl) {
-      alert("Aspetta che la mappa finisca di caricarsi!");
-      return;
-    }
-    const svgClone = svgEl.cloneNode(true);
-    svgClone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    const blob = new Blob([svgClone.outerHTML], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "mappa.svg";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-  document.body.appendChild(dlBtn);
 })();
 </script>
 
