@@ -212,6 +212,44 @@
       text-decoration: none;
       font-weight: bold;
     }
+
+    /* ADATTAMENTO SMARTPHONE */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        padding: 12px 15px;
+        gap: 10px;
+      }
+
+      nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 18px;
+      }
+
+      nav ul li {
+        margin-left: 0;
+      }
+
+      main {
+        padding: 25px 15px 160px 15px;
+        background-size: 85% auto;
+        background-position: center bottom 20px;
+      }
+
+      main h1 {
+        font-size: 1.6rem;
+      }
+
+      main p.bio-quote {
+        font-size: 1rem;
+      }
+
+      .grid-container {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+    }
   </style>
 </head>
 <body>
