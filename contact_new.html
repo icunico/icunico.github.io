@@ -25,7 +25,7 @@
   <link rel="canonical" href="https://icunico.github.io/contact.html">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
-  <!-- Librerie leggere per la mappa scientifica dinamica -->
+  <!-- Librerie leggere per la mappa scientifica -->
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <script src="https://unpkg.com/topojson-client@3"></script>
 
@@ -308,7 +308,7 @@
 </header>
 
 <div class="contact-wrapper">
-  <!-- MAPPA DI SFONDO DINAMICA -->
+  <!-- MAPPA DI SFONDO -->
   <div id="network-map-bg"></div>
 
   <!-- LEGENDA -->
@@ -331,7 +331,7 @@
   <div class="contact-foreground">
     <div class="title-container">
       <h1>Get in Touch!</h1>
-    <!--  <img src="contatti.png" alt="Contact Icon" class="contact-title-img">-->
+      <!-- <img src="contatti.png" alt="Contact Icon" class="contact-title-img"> -->
     </div>
 
     <p class="subtitle">
@@ -345,7 +345,7 @@
       </a>
 
       <!-- LINKEDIN -->
-      <a href="https://www.linkedin.com/in/ilaria-cunico-b8639a19b/?skipRedirect=true" target="_blank" rel="noopener noreferrer" class="contact-card">
+      <a href="https://www.linkedin.com/in/ilaria-cunico-b8639a19b/" target="_blank" rel="noopener noreferrer" class="contact-card">
         <span class="contact-icon">🔗</span> LinkedIn Profile
       </a>
     </div>
@@ -360,112 +360,25 @@
 (function() {
   const HOME_COORDS = [13.7768, 45.6495]; // Trieste, Italy (lon, lat)
 
-  const COUNTRY_CENTROIDS = {
-    IT: [12.5, 42.8], US: [-98.5, 39.8], GB: [-2.5, 54.0], FR: [2.2, 46.2],
-    DE: [10.4, 51.1], ES: [-3.7, 40.4], CN: [104.1, 35.8], JP: [138.2, 36.2],
-    KR: [127.7, 35.9], MX: [-102.5, 23.6], CA: [-106.3, 56.1], BR: [-51.9, -14.2],
-    AU: [133.7, -25.2], IN: [78.9, 20.5], NL: [5.2, 52.1], CH: [8.2, 46.8],
-    NO: [8.4, 60.4], SE: [18.6, 60.1], PT: [-8.2, 39.3], GR: [21.8, 39.0],
-    TR: [35.2, 38.9], IR: [53.6, 32.4], NG: [8.6, 9.0], ZA: [22.9, -30.5]
-  };
-
-  let networkNodes = [
-    { lon: -89.4, lat: 43.0, type: "collab" },
-    { lon: 11.2,  lat: 44.5, type: "collab" },
-    { lon: -118.2, lat: 34.0, type: "cite" },
-    { lon: -122.3, lat: 47.6, type: "cite" },
-    { lon: -106.6, lat: 35.1, type: "cite" },
-    { lon: -99.1,  lat: 19.4, type: "cite" },
-    { lon: 8.5,    lat: 47.3, type: "cite" },
-    { lon: 3.4,    lat: 6.5,  type: "cite" },
-    { lon: 51.4,   lat: 35.7, type: "cite" },
-    { lon: 121.4,  lat: 31.2, type: "cite" },
-    { lon: 127.0,  lat: 37.5, type: "cite" },
-    { lon: 135.5,  lat: 34.7, type: "cite" },
-    { lon: 139.7,  lat: 35.7, type: "cite" }
+  // I tuoi nodi: "collab" = verde continuo, "network" = rosa tratteggiato
+  // Per aggiungerne uno nuovo, basta inserire una riga: { lon: ..., lat: ..., type: "collab" }
+  const networkNodes = [
+    { lon: -89.4,  lat: 43.0, type: "collab" },
+    { lon: 11.2,   lat: 44.5, type: "collab" },
+    { lon: -118.2, lat: 34.0, type: "network" },
+    { lon: -122.3, lat: 47.6, type: "network" },
+    { lon: -106.6, lat: 35.1, type: "network" },
+    { lon: -99.1,  lat: 19.4, type: "network" },
+    { lon: 8.5,    lat: 47.3, type: "network" },
+    { lon: 3.4,    lat: 6.5,  type: "network" },
+    { lon: 51.4,   lat: 35.7, type: "network" },
+    { lon: 121.4,  lat: 31.2, type: "network" },
+    { lon: 127.0,  lat: 37.5, type: "network" },
+    { lon: 135.5,  lat: 34.7, type: "network" },
+    { lon: 139.7,  lat: 35.7, type: "network" }
   ];
 
   let worldGeoData = null;
-
-  async function fetchLiveAcademicNetwork() {
-    try {
-      const authorRes = await fetch("https://api.openalex.org/authors?search=Ilaria+Cunico&per-page=5");
-      if (!authorRes.ok) return;
-      const authorData = await authorRes.json();
-      if (!authorData.results || authorData.results.length === 0) return;
-
-      const author = authorData.results.find(a =>
-        (a.last_known_institutions || []).some(inst => inst.country_code === "IT")
-      ) || authorData.results[0];
-
-      const authorId = author.id;
-
-      const worksRes = await fetch(`https://api.openalex.org/works?filter=author.id:${authorId}&per-page=50`);
-      if (!worksRes.ok) return;
-      const worksData = await worksRes.json();
-
-      const liveNodesMap = new Map();
-
-      for (const work of (worksData.results || [])) {
-        for (const authorship of (work.authorships || [])) {
-          if (authorship.author && authorship.author.id === authorId) continue;
-          for (const inst of (authorship.institutions || [])) {
-            const coords = getInstitutionCoords(inst);
-            if (coords && !isNearTrieste(coords)) {
-              const key = `${coords[0].toFixed(1)},${coords[1].toFixed(1)}`;
-              liveNodesMap.set(key, { lon: coords[0], lat: coords[1], type: "collab" });
-            }
-          }
-        }
-      }
-
-      const citedWorks = (worksData.results || []).filter(w => w.cited_by_count > 0).slice(0, 10);
-      for (const cw of citedWorks) {
-        const cleanWorkId = cw.id.replace("https://openalex.org/", "");
-        const citingRes = await fetch(`https://api.openalex.org/works?filter=cites:${cleanWorkId}&per-page=25`);
-        if (!citingRes.ok) continue;
-        const citingData = await citingRes.json();
-
-        for (const cWork of (citingData.results || [])) {
-          for (const authorship of (cWork.authorships || [])) {
-            for (const inst of (authorship.institutions || [])) {
-              const coords = getInstitutionCoords(inst);
-              if (coords && !isNearTrieste(coords)) {
-                const key = `${coords[0].toFixed(1)},${coords[1].toFixed(1)}`;
-                if (!liveNodesMap.has(key)) {
-                  liveNodesMap.set(key, { lon: coords[0], lat: coords[1], type: "cite" });
-                }
-              }
-            }
-          }
-        }
-      }
-
-      if (liveNodesMap.size > 0) {
-        const merged = new Map();
-        networkNodes.forEach(n => merged.set(`${n.lon.toFixed(1)},${n.lat.toFixed(1)}`, n));
-        liveNodesMap.forEach((val, key) => merged.set(key, val));
-        networkNodes = Array.from(merged.values());
-        renderMap();
-      }
-    } catch (err) {
-      console.debug("OpenAlex live sync skipped:", err);
-    }
-  }
-
-  function getInstitutionCoords(inst) {
-    if (inst.geo && typeof inst.geo.longitude === "number" && typeof inst.geo.latitude === "number") {
-      return [inst.geo.longitude, inst.geo.latitude];
-    }
-    if (inst.country_code && COUNTRY_CENTROIDS[inst.country_code]) {
-      return COUNTRY_CENTROIDS[inst.country_code];
-    }
-    return null;
-  }
-
-  function isNearTrieste(coords) {
-    return Math.abs(coords[0] - HOME_COORDS[0]) < 1.2 && Math.abs(coords[1] - HOME_COORDS[1]) < 1.2;
-  }
 
   function renderMap() {
     if (!worldGeoData) return;
@@ -489,6 +402,7 @@
     const path = d3.geoPath().projection(projection);
     const graticule = d3.geoGraticule().step([30, 30]);
 
+    // Griglia geografica
     svg.append("path")
       .datum(graticule)
       .attr("d", path)
@@ -496,6 +410,7 @@
       .attr("stroke", "#d2cec6")
       .attr("stroke-width", 0.7);
 
+    // Continenti
     svg.append("g")
       .selectAll("path")
       .data(worldGeoData.features)
@@ -508,6 +423,7 @@
 
     const homeXY = projection(HOME_COORDS);
 
+    // Linee curve
     const arcsGroup = svg.append("g");
     networkNodes.forEach(node => {
       const targetXY = projection([node.lon, node.lat]);
@@ -529,6 +445,7 @@
         .attr("opacity", 0.9);
     });
 
+    // Pallini dei nodi
     const nodesGroup = svg.append("g");
     networkNodes.forEach(node => {
       const xy = projection([node.lon, node.lat]);
@@ -570,12 +487,12 @@
     }
   }
 
+  // Carica solo il planisfero e disegna subito
   fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
     .then(res => res.json())
     .then(topology => {
       worldGeoData = topojson.feature(topology, topology.objects.countries);
       renderMap();
-      fetchLiveAcademicNetwork();
     })
     .catch(err => console.error("Errore caricamento mappa:", err));
 
