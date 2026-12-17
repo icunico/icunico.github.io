@@ -10,6 +10,7 @@
   </script>
   
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>River Ecosystem — Ilaria Cunico</title>
 
   <meta name="description" content="River Ecosystem research by Ilaria Cunico: Nonlinear dynamics, chaos, and multistability in river ecomorphodynamic models.">
@@ -187,14 +188,49 @@
       margin-top: 4px;
     }
 
-    /* RESPONSIVE DESIGN PER SMARTPHONE */
+    /* RESPONSIVE DESIGN PER TABLET E SMARTPHONE */
     @media (max-width: 850px) {
       .content-container {
         flex-direction: column;
+        gap: 30px;
       }
       .text-column {
         align-items: center;
         text-align: center;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        padding: 12px 15px;
+        gap: 10px;
+      }
+
+      nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 18px;
+      }
+
+      nav ul li {
+        margin-left: 0;
+      }
+
+      main {
+        padding: 25px 15px 60px 15px;
+      }
+
+      main h1 {
+        font-size: 1.7rem;
+      }
+
+      .image-column img {
+        max-width: 280px;
+      }
+
+      .description-text {
+        font-size: 1rem;
       }
     }
 
