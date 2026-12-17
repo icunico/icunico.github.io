@@ -274,6 +274,19 @@
         padding-bottom: 20px;
       }
 
+      #network-map-bg {
+        overflow-x: auto;
+        overflow-y: hidden;
+        pointer-events: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #network-map-bg svg {
+        min-width: 1000px;
+        width: 1000px;
+        height: 100%;
+      }
+
       .contact-foreground {
         padding: 30px 18px 25px 18px;
         margin: 20px auto 10px auto;
@@ -514,7 +527,8 @@
   function renderMap() {
     if (!worldGeoData) return;
     const container = document.getElementById("network-map-bg");
-    const width = container.offsetWidth || window.innerWidth || 1200;
+    const isMobile = window.innerWidth <= 768;
+    const width = isMobile ? 1000 : (container.offsetWidth || window.innerWidth || 1200);
     const height = container.offsetHeight || (window.innerHeight - 140) || 700;
 
     d3.select(container).selectAll("*").remove();
@@ -611,6 +625,11 @@
         .attr("font-size", "13px")
         .attr("font-weight", "700")
         .attr("fill", "#111111");
+    }
+
+    // Centra la mappa sull'Italia/Europa all'apertura su smartphone
+    if (isMobile) {
+      container.scrollLeft = (width - container.clientWidth) / 2;
     }
   }
 
